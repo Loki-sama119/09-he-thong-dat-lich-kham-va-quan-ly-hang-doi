@@ -1,5 +1,6 @@
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<Clinic>();
+builder.Services.AddHostedService<Publisher>();
 var app = builder.Build();
 app.Services.GetRequiredService<Clinic>().Init();
 
@@ -101,3 +102,4 @@ app.MapPost("/queues/{doctorId:int}/next", (int doctorId, Clinic clinic) =>
 app.Run();
 
 record Booking(string? Patient, int SlotId);
+

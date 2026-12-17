@@ -1,6 +1,4 @@
-var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
-
-app.MapGet("/", () => "Hello World!");
-
-app.Run();
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSingleton<Clinic>();
+builder.Services.AddHostedService<TicketWorker>();
+await builder.Build().RunAsync();

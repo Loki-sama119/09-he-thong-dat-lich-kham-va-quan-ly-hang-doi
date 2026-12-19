@@ -1,0 +1,54 @@
+name: clinic09
+x-broker: &broker
+  BrokerUri: amqp://clinic:${MQ_PASSWORD:-demo09}@rabbitmq:5672/
+x-store: &store
+  <<: *broker
+  ConnectionStrings__Clinic: Data Source=/data/clinic.db
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: clinic
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD:-demo09}
+    volumes: [messages:/var/lib/rabbitmq]
+    hostname: rabbitmq
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: AppointmentApi/Dockerfile
+    environment: *store
+    depends_on: [rabbitmq]
+    volumes: [records:/data]
+    ports: ["127.0.0.1:${API_PORT:-5109}:8080"]
+    restart: unless-stopped
+  worker:
+    build:
+      context: .
+      dockerfile: QueueWorker/Dockerfile
+    environment: *store
+    depends_on: [api]
+    volumes: [records:/data]
+    restart: unless-stopped
+  notify:
+    build:
+      context: .
+      dockerfile: NotificationService/Dockerfile
+    depends_on: [rabbitmq]
+    environment: *broker
+    ports: ["127.0.0.1:${HUB_PORT:-5209}:8080"]
+    restart: unless-stopped
+  client:
+    build:
+      context: .
+      dockerfile: PatientClient/Dockerfile
+    environment:
+      ApiUrl: http://api:8080
+      HubUrl: http://notify:8080/hubs/queue
+    depends_on: [api, notify, worker]
+    stdin_open: true
+    tty: true
+volumes:
+  records:
+  messages:
+

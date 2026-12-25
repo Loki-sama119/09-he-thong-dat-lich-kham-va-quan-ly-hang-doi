@@ -1,4 +1,4 @@
-name: clinic09
+name: clinic09-demo
 x-broker: &broker
   BrokerUri: amqp://clinic:${MQ_PASSWORD:-demo09}@rabbitmq:5672/
 x-store: &store
@@ -51,4 +51,5 @@ services:
 volumes:
   records:
   messages:
+
 

@@ -4,7 +4,7 @@
 
 [Báo cáo PDF](Bao-cao-09.pdf) · [API](AppointmentApi/Program.cs) · [Worker](QueueWorker/TicketWorker.cs) · [SignalR](NotificationService/Program.cs) · [Client](PatientClient/Program.cs)
 
-Đây là mô hình một buổi khám với hai bác sĩ, mỗi bác sĩ có ba khung giờ. Khung giờ giới hạn chỗ đặt. Nhân viên chủ động gọi theo số đã cấp trong hàng của từng bác sĩ. Dự án có sử dụng AI hỗ trợ viết mã, kiểm thử và soạn tài liệu. Chỉ dùng dữ liệu giả lập.
+Đây là mô hình một buổi khám với hai bác sĩ, mỗi bác sĩ có ba khung giờ. Khung giờ giới hạn chỗ đặt. Nhân viên chủ động gọi theo số đã cấp trong hàng của từng bác sĩ. Dự án có sử dụng AI hỗ trợ viết mã, kiểm thử và soạn tài liệu. Chỉ dùng dữ liệu giả lập trên máy cá nhân. Không nhập thông tin bệnh nhân thật.
 
 ## Chạy trên máy cá nhân
 
@@ -73,12 +73,3 @@ docker compose down
 ```
 
 Kịch bản đạt khi có bốn dòng OK. Các volume thử nghiệm được giữ lại sau khi dừng. Không chạy test trực tiếp trên phiên đang trình diễn.
-
-## Đối chiếu bài thực hành
-
-- 1.2 và 2.2 · Minimal API, record, kiểm tra đầu vào, HttpClient.
-- 3.2 · AddSignalR, MapHub, HubConnection, On và InvokeAsync.
-- 6.2 và 7.2 · RabbitMQ.Client 7.1.2, AsyncEventingBasicConsumer, xác nhận thủ công, topic exchange.
-- 8.2 · BackgroundService, Dockerfile từng dịch vụ và mạng Compose.
-
-Chưa phân quyền nhân viên, chưa hỗ trợ lịch nhiều ngày. Một SQLite volume dùng chung trên một Docker host. Không triển khai công khai hoặc nhập thông tin bệnh nhân thật.

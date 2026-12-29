@@ -4,7 +4,7 @@
 
 [Báo cáo PDF](Bao-cao-09.pdf) · [API](AppointmentApi/Program.cs) · [Worker](QueueWorker/TicketWorker.cs) · [SignalR](NotificationService/Program.cs) · [Client](PatientClient/Program.cs)
 
-Đây là mô hình một buổi khám với hai bác sĩ, mỗi bác sĩ có ba khung giờ. Khung giờ giới hạn chỗ đặt. Nhân viên chủ động gọi theo số đã cấp trong hàng của từng bác sĩ. Dự án có sử dụng AI hỗ trợ viết mã, kiểm thử và soạn tài liệu. Chỉ dùng dữ liệu giả lập trên máy cá nhân. Không nhập thông tin bệnh nhân thật.
+Đây là mô hình một buổi khám với hai bác sĩ, mỗi bác sĩ có ba khung giờ. Khung giờ giới hạn chỗ đặt. Nhân viên chủ động gọi theo số đã cấp trong hàng của từng bác sĩ. Chỉ dùng dữ liệu giả lập trên máy cá nhân. Không nhập thông tin bệnh nhân thật.
 
 ## Chạy trên máy cá nhân
 

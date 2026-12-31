@@ -48,6 +48,7 @@ app.MapPost("/appointments", (Booking request, Clinic clinic) =>
 
 app.MapGet("/appointments/{id}", (string id, Clinic clinic) =>
 {
+    id = id.ToLowerInvariant();
     using var db = clinic.Open();
     var item = db.Read("""
         SELECT a.Patient,a.DoctorId,s.Time,a.Ticket,a.Status
@@ -60,6 +61,7 @@ app.MapGet("/appointments/{id}", (string id, Clinic clinic) =>
 
 app.MapDelete("/appointments/{id}", (string id, Clinic clinic) =>
 {
+    id = id.ToLowerInvariant();
     using var db = clinic.Open();
     using var tx = db.BeginTransaction();
     var doctor = db.Read("SELECT DoctorId FROM Appointments WHERE Id=$p0", r => r.GetInt32(0), id).SingleOrDefault();

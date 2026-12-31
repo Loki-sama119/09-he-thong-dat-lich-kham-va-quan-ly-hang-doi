@@ -46,7 +46,8 @@ try {
     try {
         id = (await (await book(11)).json()).id;
         assert.equal((await get('/appointments/'+id)).status,'Pending');
-        assert.equal((await remove(id)).status,204);
+        assert.equal((await get('/appointments/'+id.toUpperCase())).id,id);
+        assert.equal((await remove(id.toUpperCase())).status,204);
     } finally { compose('start','worker'); }
     const results = await Promise.all(Array.from({length:6},()=>book(11)));
     assert.deepEqual(results.map(r=>r.status).sort(),[201,201,201,409,409,409]);

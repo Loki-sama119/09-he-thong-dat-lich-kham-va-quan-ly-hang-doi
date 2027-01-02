@@ -1,0 +1,82 @@
+name: Clinic daily fixes
+on:
+  schedule:
+    - cron: '0 2,5,10 3-6 1 *'
+  workflow_dispatch:
+
+concurrency: clinic-daily-fixes
+permissions: {}
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      PREVIEW: ${{ github.event_name == 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: prepare
+        name: Prepare today's fix or preview all changes
+        run: |
+          day=$(date +%F)
+          if [[ "$PREVIEW" == true ]]; then
+            for d in 03 04 05 06; do node .github/daily.mjs "2027-01-$d"; done
+          elif [[ "$day" =~ ^2027-01-0[3-6]$ ]]; then
+            if [[ -n "$(git log -1 --format=%H --grep="^Clinic-Day: $day$")" ]]; then exit 0; fi
+            node .github/daily.mjs "$day" > "$RUNNER_TEMP/message"
+            echo "day=$day" >> "$GITHUB_OUTPUT"
+          else
+            exit 0
+          fi
+          git diff --check
+          git diff --stat
+          if ! git diff --quiet; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Build and run integration tests
+        if: steps.prepare.outputs.changed == 'yes'
+        run: |
+          docker compose up -d --build api worker notify
+          docker compose build client
+          for service in api worker notify; do
+            for i in {1..60}; do
+              docker compose logs "$service" | grep -F 'Đã kết nối RabbitMQ' && break
+              sleep 2
+            done
+            docker compose logs "$service" | grep -F 'Đã kết nối RabbitMQ'
+          done
+          node test.mjs
+      - name: Publish one tested fix
+        if: github.event_name == 'schedule' && steps.prepare.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.prepare.outputs.day }}
+        run: |
+          test "$(date +%F)" = "$DAY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add AppointmentApi/Program.cs PatientClient/Program.cs test.mjs
+          git commit -F "$RUNNER_TEMP/message" --trailer "Clinic-Day: $DAY"
+          gh auth setup-git
+          git push origin HEAD:main
+  finish:
+    if: github.event_name == 'schedule'
+    needs: apply
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Disable schedule after the final day
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(TZ=Asia/Ho_Chi_Minh date +%F)" > 2027-01-05 ]]; then
+            gh workflow disable clinic-daily.yml --repo "$GITHUB_REPOSITORY"
+          fi
